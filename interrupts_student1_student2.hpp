@@ -58,13 +58,17 @@ struct PCB{
     int             PID;
     unsigned int    size;
     unsigned int    arrival_time;
-    int             start_time;
+    int             start_time; // time when process starts execution
     unsigned int    processing_time;
-    unsigned int    remaining_time;
+    unsigned int    remaining_time; // cpu burst time, dont mix with remaining io time
     int             partition_number;
     enum states     state;
-    unsigned int    io_freq;
+    unsigned int    io_freq; // frquenxy of io interrupts 
     unsigned int    io_duration;
+
+    int             remaining_io_time; // added for tracking remaining io time, wait time
+    int             time_until_next_io; // added for tracking time until next io interrupt
+    
 };
 
 //------------------------------------HELPER FUNCTIONS FOR THE SIMULATOR------------------------------
@@ -269,6 +273,9 @@ PCB add_process(std::vector<std::string> tokens) {
     process.start_time = -1;
     process.partition_number = -1;
     process.state = NOT_ASSIGNED;
+
+    process.remaining_io_time = 0;             // initialize wait timer to 0
+    process.time_until_next_io = process.io_freq;   // initialize burst timer to frequency
 
     return process;
 }
